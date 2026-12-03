@@ -1,6 +1,6 @@
-// The Channel bridge: runs on the Mac where your A2A agents live (Hermes, OpenClaw).
-// It only makes OUTGOING connections: it asks the Channel server for the next delivery, calls the agent on this Mac,
-// and posts the answer back. The agents' tokens stay in the bridge's config file on this Mac; the server never has them.
+// The Channel bridge: runs on the computer where your A2A agents live (Hermes, OpenClaw).
+// It only makes OUTGOING connections: it asks the Channel server for the next delivery, calls the agent on this computer,
+// and posts the answer back. The agents' tokens stay in the bridge's config file on this computer; the server never has them.
 import { sendMessage, fetchCard, A2AError } from "../src/server/a2a.ts";
 
 export interface BridgeConfig {

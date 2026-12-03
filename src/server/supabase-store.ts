@@ -1,6 +1,6 @@
 // Online storage: Supabase Postgres (schema in supabase/migrations). Runs on the server with the service role key,
 // which never reaches the browser. Every query is limited to one owner. Agent tokens for a2a agents are not stored
-// online at all: the Mac bridge keeps them.
+// online at all: the local bridge keeps them.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Agent, AgentKind, Chat, Delivery, DeliveryStatus, Member, Message, MessageKind, Store, TokenInfo } from "./types.ts";
 
@@ -127,7 +127,7 @@ export class SupabaseStore implements Store {
     return (check(await this.db.rpc("claim_inbox", { p_owner: this.owner, p_agent_id: agentId })) as Row[]).map(rowDelivery);
   }
 
-  // ---- secrets: a2a tokens live on the Mac (bridge), never online ----
+  // ---- secrets: a2a tokens live on the computer (bridge), never online ----
   async tokenFor() {
     return undefined;
   }

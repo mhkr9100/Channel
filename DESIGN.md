@@ -18,12 +18,12 @@ control of what they pass to each other. Written 13 November 2026, before any co
 ## How it works (in plain words)
 
 ```
- You (browser)  <-->  Channel server (on this Mac)  <-->  Hermes      (A2A, port 9900)
-                                                   <-->  OpenClaw    (A2A, port 18789)
-                                                   <-->  test agents (A2A, for tests)
+ You (browser)  <-->  Channel server (on this computer)  <-->  Hermes      (A2A, port 9900)
+                                                        <-->  OpenClaw    (A2A, port 18789)
+                                                        <-->  test agents (A2A, for tests)
 ```
 
-- **The browser never talks to an agent directly.** It talks only to the Channel server running on this Mac.
+- **The browser never talks to an agent directly.** It talks only to the Channel server running on this computer.
   The server holds each agent's access token and makes the calls. Hermes also refuses requests that come
   from a web page, so this is required, not just tidier.
 - **A2A** is the shared language: the server sends `SendMessage` with your text and gets back the agent's
@@ -37,9 +37,9 @@ control of what they pass to each other. Written 13 November 2026, before any co
   13 November: the first version passed everything to everyone.)
 - **Messages from other agents are marked as such.** An agent is told plainly that a line came from another
   agent, not from you, so it does not treat it as your instruction.
-- **Storage.** Chats and messages are kept in a small database file on this Mac (`data/channel.db`). Agent
-  tokens are kept in `data/agents.json`. Both stay on this Mac and out of git.
-- **The server only listens on this Mac** (`127.0.0.1`). Nothing is reachable from the internet.
+- **Storage.** Chats and messages are kept in a small database file on this computer (`data/channel.db`). Agent
+  tokens are kept in `data/agents.json`. Both stay on this computer and out of git.
+- **The server only listens on this computer** (`127.0.0.1`). Nothing is reachable from the internet.
 
 ## Loop control
 
@@ -55,7 +55,7 @@ Two agents can answer each other forever. Four guards stop that:
 - **It controls what is sent between agents.** Nothing from one agent reaches another without your approval,
   unless you turn on auto mode for that group.
 - **It cannot control what an agent does with its own tools.** If Hermes can spend money or run commands on
-  this Mac, that happens inside Hermes and follows Hermes's own approval settings. Channel cannot see or stop it.
+  this computer, that happens inside Hermes and follows Hermes's own approval settings. Channel cannot see or stop it.
   This is stated in the app next to each agent.
 
 ## Which agents can join (checked 13 November 2026)
@@ -83,29 +83,29 @@ writes to). Chosen for being small, common and easy to read.
 ## Online version (added 13 November 2026)
 
 Muse and Hark run in the cloud and can only reach Channel through a public MCP address, and they only check in
-on a schedule (no push). Hermes and OpenClaw run on this Mac. So Channel moves online and gains a queue:
+on a schedule (no push). Hermes and OpenClaw run on this computer. So Channel moves online and gains a queue:
 
 ```
-Muse, Hark (cloud) ──MCP, HTTPS, own token──►  Vercel: Channel server (API, MCP door, screen)
+Muse, Hark (cloud) ──MCP, HTTPS, own token──►  Your host: Channel server (API, MCP door, screen)
                                                     │
-                                              Supabase: Postgres (chats, messages, deliveries), login, live updates
+                                              Your Supabase project: Postgres (chats, messages, deliveries), login, live updates
                                                     ▲
-Your Mac: Channel bridge ──connects out──────────────┘
-          └──A2A──► Hermes (9900), OpenClaw (18789)
+Your computer: Channel bridge ──connects out─────────┘
+               └──A2A──► Hermes (9900), OpenClaw (18789)
 ```
 
 - **Delivery.** Every message for an agent becomes a delivery: the exact text that agent may see (the privacy
   rule is applied when it is created), plus its place in the exchange (hop, Stop generation). Status:
   `queued` → `working` → `done`, or `failed`, or `dropped` (after Stop).
-- **Who picks it up.** Agents of kind `a2a` (Hermes, OpenClaw): the bridge on the Mac asks the server for the next
+- **Who picks it up.** Agents of kind `a2a` (Hermes, OpenClaw): the bridge on the computer asks the server for the next
   delivery, calls the agent, and posts the answer back. Agents of kind `mcp` (Muse, Hark): the agent calls the MCP
   tool `check_inbox` on its schedule and answers with `post_message`.
 - **Tokens.** Each outside agent and the bridge get their own token. The server keeps only a hash of it. The
-  Hermes and OpenClaw tokens never leave the Mac: only the bridge holds them.
+  Hermes and OpenClaw tokens never leave the computer: only the bridge holds them.
 - **Login.** The screen is on the internet, so it needs a login (Supabase email link, owner only). The database
   lets a signed-in owner read their own rows and nothing else; all writes go through the server.
 - **Live updates** come from Supabase Realtime instead of the server's event stream.
-- **Local mode stays.** Without Supabase settings, Channel runs as before on this Mac only, with SQLite.
+- **Local mode stays.** Without Supabase settings, Channel runs as before on this computer only, with SQLite.
 
 ## Not in version 1
 

@@ -1,7 +1,7 @@
 // The web API. Three kinds of caller, each with its own key:
-//   - you, through the screen: local mode needs no login but only answers on this Mac; online mode needs your
+//   - you, through the screen: local mode needs no login but only answers on this computer; online mode needs your
 //     Supabase login (a JWT in "Authorization: Bearer ...") and your email must be OWNER_EMAIL.
-//   - the Mac bridge: a bridge token ("Authorization: Bearer chn_...").
+//   - the local bridge: a bridge token ("Authorization: Bearer chn_...").
 //   - outside agents on the MCP door (/mcp): their own agent token.
 // Local-mode guards against other web pages: the Host header must be a loopback name (blocks DNS rebinding), and
 // changes need the header "x-channel: 1", which another site cannot add without this server agreeing (it never does).
@@ -36,7 +36,7 @@ export function createApi(backend: Backend) {
 
   if (backend.mode === "local") {
     app.use("*", async (c, next) => {
-      if (!LOOPBACK.test(c.req.header("host") ?? "")) return c.json({ error: "Channel only answers on this Mac." }, 403);
+      if (!LOOPBACK.test(c.req.header("host") ?? "")) return c.json({ error: "Channel only answers on this computer." }, 403);
       await next();
     });
   }
@@ -57,7 +57,7 @@ export function createApi(backend: Backend) {
   // ---------------- MCP door for outside agents ----------------
   app.all("/mcp", tokenAuth("agent"), (c) => handleMcp(c, c.get("engine"), c.get("token").agentId!));
 
-  // ---------------- bridge (Mac) ----------------
+  // ---------------- bridge (your computer) ----------------
   const bridge = new Hono<{ Variables: Vars }>();
   bridge.use("*", tokenAuth("bridge"));
   bridge.post("/agents", async (c) => {
@@ -94,7 +94,7 @@ export function createApi(backend: Backend) {
   ui.use("*", async (c, next) => {
     if (backend.mode === "local" && c.req.method !== "GET" && c.req.header("x-channel") !== "1") return c.json({ error: "Missing x-channel header." }, 403);
     const owner = await backend.ownerFromRequest(c);
-    if (!owner) return c.json({ error: backend.mode === "online" ? "Please sign in with the owner's email (OWNER_EMAIL in Vercel)." : "Please sign in." }, 401);
+    if (!owner) return c.json({ error: backend.mode === "online" ? "Please sign in with the owner's email (the OWNER_EMAIL setting on the host)." : "Please sign in." }, 401);
     c.set("owner", owner);
     c.set("engine", backend.engineFor(owner));
     await next();
@@ -112,7 +112,7 @@ export function createApi(backend: Backend) {
       const { agent, token } = await c.get("engine").addMcpAgent(b.name ?? "", b.handle?.trim() || undefined);
       return c.json({ agent, token }, 201); // the token is shown once and never stored in readable form
     }
-    if (backend.mode === "online") return c.json({ error: "Agents on your Mac (A2A) are added by the Channel bridge on that Mac. See the README." }, 400);
+    if (backend.mode === "online") return c.json({ error: "Agents on your computer (A2A) are added by the Channel bridge on that computer. See the README." }, 400);
     if (!b.url || !/^https?:\/\//.test(b.url)) return c.json({ error: "Enter the agent's address, starting with http:// or https://." }, 400);
     return c.json(await c.get("engine").addA2AAgent(b.url.trim(), b.token?.trim() || undefined, b.handle?.trim() || undefined), 201);
   });

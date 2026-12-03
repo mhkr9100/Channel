@@ -2,7 +2,7 @@
 //
 // One message from you starts an "exchange". Each agent you address gets a DELIVERY: the exact text it may see
 // (privacy rule applied here) plus its place in the exchange. Who carries a delivery depends on the agent:
-//   - kind "a2a" (Hermes, OpenClaw): in local mode this process calls the agent directly; online, the Mac bridge does.
+//   - kind "a2a" (Hermes, OpenClaw): in local mode this process calls the agent directly; online, the local bridge does.
 //   - kind "mcp" (Muse, Hark): the agent collects it itself with the MCP tool check_inbox, on its own schedule.
 // When an answer comes back (completeDelivery / agentPost) and it mentions another agent in the chat, that is a
 // hand-off: it waits for your approval unless the chat is in auto mode, and auto mode stops at the hop limit.
@@ -41,7 +41,7 @@ export function mentionsIn(text: string, members: Agent[]): { ids: string[]; all
 }
 
 export interface EngineOptions {
-  /** Local mode: call a2a agents from this process. Online the Mac bridge does it, so this is off. */
+  /** Local mode: call a2a agents from this process. Online the local bridge does it, so this is off. */
   directA2A?: boolean;
   sendOptions?: SendOptions;
 }
@@ -208,7 +208,7 @@ export class Engine extends EventEmitter {
     return none;
   }
 
-  /** Local mode: call an a2a agent directly. Online, the bridge does the same thing on the Mac. */
+  /** Local mode: call an a2a agent directly. Online, the bridge does the same thing on the computer. */
   private async runA2A(d: Delivery, agent: Agent): Promise<void> {
     const claimed = await this.store.setDeliveryStatus(d.id, "working");
     this.emitEvent({ type: "delivery", chatId: d.chatId, delivery: claimed });

@@ -1,5 +1,5 @@
-// The online flow, end to end on this Mac: an outside agent uses the MCP door through the official MCP client
-// (like Muse or Hark would), and the bridge carries deliveries to an A2A agent (like Hermes on the Mac).
+// The online flow, end to end on this computer: an outside agent uses the MCP door through the official MCP client
+// (like Muse or Hark would), and the bridge carries deliveries to an A2A agent (like Hermes on the computer).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { serve, type ServerType } from "@hono/node-server";

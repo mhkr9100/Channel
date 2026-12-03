@@ -1,4 +1,4 @@
-// Shared shapes and the storage contract. Two storages implement it: SQLite on this Mac (local mode, tests) and
+// Shared shapes and the storage contract. Two storages implement it: SQLite on this computer (local mode, tests) and
 // Supabase Postgres (online). The engine only talks to this interface.
 
 export type AgentKind = "a2a" | "mcp";
@@ -8,7 +8,7 @@ export interface Agent {
   name: string;
   description: string;
   skills: string[];
-  kind: AgentKind; // a2a: Channel (or the Mac bridge) calls it; mcp: it calls Channel's MCP door on its schedule
+  kind: AgentKind; // a2a: Channel (or the local bridge) calls it; mcp: it calls Channel's MCP door on its schedule
   baseUrl: string;
   rpcUrl: string;
   createdAt: string;
@@ -110,7 +110,7 @@ export interface Store {
   claimDelivery(kind: AgentKind, agentIds?: string[]): Promise<Delivery | null>;
   /** Marks every queued delivery for one agent as working and returns them. */
   claimInbox(agentId: string): Promise<Delivery[]>;
-  // secrets for local mode only (online, the bridge keeps a2a tokens on the Mac)
+  // secrets for local mode only (online, the bridge keeps a2a tokens on the computer)
   tokenFor(agentId: string): Promise<string | undefined>;
   setToken(agentId: string, token: string | undefined): Promise<void>;
   // api tokens (bridge and outside agents), stored as SHA-256 hashes

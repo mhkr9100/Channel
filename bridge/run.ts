@@ -2,7 +2,7 @@
 // Example config (keep this file private: chmod 600):
 // {
 //   "server": "https://your-channel.vercel.app",
-//   "token": "chn_...",                       <- from Channel: Agents → Mac bridge → Create bridge token
+//   "token": "chn_...",                       <- from Channel: Agents → Local bridge → Create bridge token
 //   "agents": {
 //     "hermes":   { "url": "http://127.0.0.1:9900",  "token": "<the token in A2A_PEER_TOKENS>" },
 //     "openclaw": { "url": "http://127.0.0.1:18789", "token": "<channels.a2a.peers.channel.token>" }
