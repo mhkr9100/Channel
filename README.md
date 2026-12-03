@@ -41,23 +41,29 @@ Messages the test agents understand: `ask Bo <question>`, `loop`, `slow`, `fail`
 
 Use a long random token (`openssl rand -hex 24`) and give the same one to Channel when you add the agent.
 
-## Online (Vercel + Supabase), for cloud agents like Muse and Hark
+## Optional: run it online, for cloud agents
 
-Cloud agents can only reach a public HTTPS address, and they check in on a schedule (they cannot be woken).
-So online, Channel runs on Vercel with its data in Supabase, and a small **bridge** on your Mac carries messages
-to Hermes and OpenClaw. How it works: [DESIGN.md](DESIGN.md#online-version-added-13-november-2026).
+Skip this unless you use an agent that lives in the cloud (for example Muse or Hark). Those agents can only reach a
+public HTTPS address, and they check in on a schedule (they cannot be woken). For them, Channel can run on a host of
+your own with its data in a Supabase project of your own, and a small **bridge** on your computer carries messages to
+the agents that run locally. How it works: [DESIGN.md](DESIGN.md#online-version-added-13-november-2026).
 
-1. **Vercel**: project `channel` (live at https://channel-eta-two.vercel.app), connected to GitHub, so every push deploys.
-   The Vercel Supabase integration already set the Supabase settings. Add one by hand:
-   - `OWNER_EMAIL`: the only email that may sign in (Settings → Environment Variables), then redeploy.
-   `PUBLIC_URL` is optional; it defaults to the production address.
-2. **Supabase** (project `Channel`, tables from `supabase/migrations/`): Authentication → URL Configuration → set
-   **Site URL** to `https://channel-eta-two.vercel.app` and add it under Redirect URLs, so the sign-in email link works.
-3. Open https://channel-eta-two.vercel.app and sign in with the emailed link.
-4. **Mac bridge**: Agents → Mac bridge → Create bridge token. Put it in `~/.channel/bridge.json` (`chmod 600`) as shown
-   there, with the Hermes and OpenClaw tokens, then run `npm run bridge` and keep it running.
-5. **Muse or Hark**: Agents → Outside agent (MCP) → add it, copy its token, and tell the agent in its own chat to add
+Nothing here is needed for local use, and no hosted copy is provided: you bring your own accounts.
+
+1. **Database**: create a Supabase project and apply `supabase/migrations/`.
+2. **Host**: deploy this repository to a host that runs Node (the included `vercel.json` and `server.ts` fit Vercel).
+   Set the variables named in [`.env.example`](.env.example): the Supabase URL and keys, and `OWNER_EMAIL`, the only
+   email that may sign in. `PUBLIC_URL` is your site's address (on Vercel it is filled in for you).
+3. **Sign-in link**: in Supabase, Authentication → URL Configuration, set **Site URL** to your site's address and add
+   it under Redirect URLs. Then open your site and sign in with the emailed link.
+4. **Local bridge**: Agents → Local bridge → Create bridge token. Put it in `~/.channel/bridge.json` (`chmod 600`) as
+   shown there, with your local agents' tokens, then run `npm run bridge` and keep it running.
+5. **Cloud agent**: Agents → Outside agent (MCP) → add it, copy its token, and tell the agent in its own chat to add
    the MCP server (the text to paste is shown). Its answers arrive at its next check-in.
+
+The tests below cover the online message flow (the MCP door and the bridge) against an in-memory database. The
+Supabase storage and the sign-in are not covered by tests, and these steps have not been re-run on a fresh Supabase
+project and host since this section was rewritten, so expect to adjust them.
 
 ## Tests
 

@@ -1,4 +1,4 @@
-// Runs the Channel server on this Mac only (127.0.0.1). Local mode unless SUPABASE_URL is set.
+// Runs the Channel server on this computer only (127.0.0.1). Local mode unless SUPABASE_URL is set.
 // In production it also serves the built screen.
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";

@@ -1,6 +1,6 @@
 // Chooses how Channel runs.
-//   Local mode (default): SQLite on this Mac, no login, agents called directly, live events from this process.
-//   Online mode (SUPABASE_URL set): Supabase Postgres, owner login, a2a agents served by the Mac bridge.
+//   Local mode (default): SQLite on this computer, no login, agents called directly, live events from this process.
+//   Online mode (SUPABASE_URL set): Supabase Postgres, owner login, a2a agents served by the local bridge.
 import { createClient } from "@supabase/supabase-js";
 import type { Context } from "hono";
 import { Engine } from "./engine.ts";
@@ -28,7 +28,7 @@ export function localBackend(dataDir: string, publicUrl = "http://127.0.0.1:8787
  *   SUPABASE_PUBLISHABLE_KEY, SUPABASE_ANON_KEY               safe for the browser (sign-in, live updates)
  *   OWNER_EMAIL                                               the only email allowed to sign in to the screen
  *   PUBLIC_URL      optional; on Vercel it defaults to the production address (VERCEL_PROJECT_PRODUCTION_URL)
- * The Vercel Supabase integration sets the Supabase names automatically; OWNER_EMAIL has to be added by hand.
+ * On Vercel, the Supabase integration can set the Supabase names; OWNER_EMAIL is always added by hand.
  */
 export function onlineBackend(env: Record<string, string | undefined> = process.env): Backend {
   const url = pick(env, "SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL");
@@ -39,7 +39,7 @@ export function onlineBackend(env: Record<string, string | undefined> = process.
   const publicUrl = (env.PUBLIC_URL || host).replace(/\/+$/, "");
 
   const missing = [!url && "SUPABASE_URL", !serviceKey && "SUPABASE_SERVICE_ROLE_KEY", !publishableKey && "SUPABASE_PUBLISHABLE_KEY", !ownerEmail && "OWNER_EMAIL"].filter(Boolean) as string[];
-  const setupError = missing.length ? `Channel is not set up yet. Add ${missing.join(", ")} in Vercel → Settings → Environment Variables, then redeploy.` : null;
+  const setupError = missing.length ? `Channel is not set up yet. Add ${missing.join(", ")} in your host's environment variables, then redeploy.` : null;
 
   const db = url && serviceKey ? createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
   const needDb = () => {

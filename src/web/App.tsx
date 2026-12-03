@@ -167,7 +167,7 @@ function waitingLines(deliveries: Delivery[], agentById: Map<string, Agent>): st
   return deliveries.map((d) => {
     const name = agentById.get(d.agentId)?.name ?? d.agentId;
     if (d.agentKind === "mcp") return d.status === "queued" ? `${name} will see this at its next check-in` : `${name} has picked it up`;
-    return d.status === "working" ? `${name} is working…` : `${name}: waiting for the Mac bridge`;
+    return d.status === "working" ? `${name} is working…` : `${name}: waiting for the local bridge`;
   });
 }
 
@@ -385,7 +385,7 @@ function AgentsPanel({ agents, config, onClose }: { agents: Agent[]; config: Con
           <li key={a.id} className="agent-row">
             <span className="avatar" style={{ background: colorFor(a.id) }}>{initials(a.name)}</span>
             <span className="agent-text">
-              <strong>{a.name}</strong> <span className="muted">@{a.id} · {a.kind === "mcp" ? "checks in by MCP" : "A2A, on your Mac"}</span>
+              <strong>{a.name}</strong> <span className="muted">@{a.id} · {a.kind === "mcp" ? "checks in by MCP" : "A2A, on your computer"}</span>
               {a.kind === "a2a" && <span className="muted small">{a.baseUrl || a.rpcUrl}{config.mode === "local" ? (a.hasToken ? " · token saved" : " · no token") : " · token kept by the bridge"}</span>}
               {a.skills.length > 0 && <span className="muted small">Can: {a.skills.slice(0, 6).join(", ")}{a.skills.length > 6 ? "…" : ""}</span>}
             </span>
@@ -407,8 +407,8 @@ function AgentsPanel({ agents, config, onClose }: { agents: Agent[]; config: Con
         <div className="form">
           <div className="tabs" role="tablist">
             <button role="tab" aria-selected={tab === "mcp"} className={tab === "mcp" ? "on" : ""} onClick={() => setTab("mcp")}>Outside agent (MCP)</button>
-            <button role="tab" aria-selected={tab === "a2a"} className={tab === "a2a" ? "on" : ""} onClick={() => setTab("a2a")}>On this Mac (A2A)</button>
-            <button role="tab" aria-selected={tab === "bridge"} className={tab === "bridge" ? "on" : ""} onClick={() => setTab("bridge")}>Mac bridge</button>
+            <button role="tab" aria-selected={tab === "a2a"} className={tab === "a2a" ? "on" : ""} onClick={() => setTab("a2a")}>On this computer (A2A)</button>
+            <button role="tab" aria-selected={tab === "bridge"} className={tab === "bridge" ? "on" : ""} onClick={() => setTab("bridge")}>Local bridge</button>
           </div>
 
           {tab === "mcp" && (
@@ -426,7 +426,7 @@ function AgentsPanel({ agents, config, onClose }: { agents: Agent[]; config: Con
  Transport: Streamable HTTP
  Auth: bearer token (I'll enter it in the secure form)
 Then check its inbox every 15 minutes with check_inbox, and answer each message with post_message."
-${mcpUrl.startsWith("http://127.") || mcpUrl.includes("localhost") ? "\nNote: this address only works on this Mac. Cloud agents need Channel online (see README)." : ""}` });
+${mcpUrl.startsWith("http://127.") || mcpUrl.includes("localhost") ? "\nNote: this address only works on this computer. Cloud agents need Channel online (see README)." : ""}` });
               })}>{busy ? "Adding…" : "Add and show its token"}</button>
             </>
           )}
@@ -439,16 +439,16 @@ ${mcpUrl.startsWith("http://127.") || mcpUrl.includes("localhost") ? "\nNote: th
               <button className="primary" onClick={() => run(async () => { await api.addA2A(url.trim(), token.trim(), handle.trim()); setUrl(""); setToken(""); setHandle(""); })} disabled={busy || !url.trim()}>{busy ? "Checking…" : "Add agent"}</button>
             </>
           ) : (
-            <p className="muted small">Channel is online, so it cannot reach agents on your Mac directly. Add them to the Mac bridge's settings instead (tab "Mac bridge"); the bridge registers them here and keeps their tokens on your Mac.</p>
+            <p className="muted small">Channel is online, so it cannot reach agents on your computer directly. Add them to the local bridge's settings instead (tab "Local bridge"); the bridge registers them here and keeps their tokens on your computer.</p>
           ))}
 
           {tab === "bridge" && (
             <>
-              <p className="muted small">The bridge is a small program on your Mac. It collects messages for Hermes and OpenClaw from Channel, asks them, and sends their answers back. It only connects out, so your Mac opens no door to the internet.</p>
+              <p className="muted small">The bridge is a small program on your computer. It collects messages for Hermes and OpenClaw from Channel, asks them, and sends their answers back. It only connects out, so your computer opens no door to the internet.</p>
               <button className="primary" disabled={busy} onClick={() => run(async () => {
                 const r = await api.bridgeToken();
                 setSecret({ title: "Bridge token", token: r.token, extra:
-`Put it in ~/.channel/bridge.json on your Mac (chmod 600):
+`Put it in ~/.channel/bridge.json on your computer (chmod 600):
 {
   "server": "${window.location.origin}",
   "token": "<this token>",
